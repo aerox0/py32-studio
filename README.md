@@ -8,6 +8,47 @@ PlatformIO project, open it in VS Code, then **Compile**, **Compile & Flash**,
 **Flash Only** or **Clean** from one window. It also watches for an ST-Link on USB
 and shows the probe and target chip status.
 
+<p align="center">
+  <img src="docs/main-window.png" alt="PY32 Studio main window with an ST-Link V2 and PY32F002B board detected" width="820">
+  <br>
+  <em>The main window: ST-Link V2 and PY32F002B detected, Blink project ready.</em>
+</p>
+
+<p align="center">
+  <img src="docs/flash-success.png" alt="Compile &amp; Flash result: Flash OK — 3212 bytes written and verified" width="820">
+  <br>
+  <em>Compile &amp; Flash: builds, erases, writes and verifies the chip in one click.</em>
+</p>
+
+## Quick start — step by step
+
+1. **Wire the board.** Connect the ST-Link V2 to the board's SWD header (J4):
+   `1=3V3, 2=PC0/NRST, 3=PA2/SWCLK, 4=PB6/SWDIO, 5=GND`, then plug the ST-Link
+   into a USB port.
+2. **Start the app.** Double-click `project\py32studio.exe`. Within a couple of
+   seconds the strip at the top turns green: `ST-Link · PY32F002B`, with chip,
+   flash size and target voltage.
+   - Strip says **driver not installed** or **cannot open probe**? Click
+     **Install drivers** and accept the UAC and driver prompts — see
+     [Install drivers button](#install-drivers-button).
+   - Strip says **tinyocd missing**, or PlatformIO is missing? Click
+     **Setup tools** and wait for "Tools installed" (needs internet once) — see
+     [Setup tools button](#setup-tools-button).
+3. **Create a project.** Under **New Project** type a name (for example `Blink`),
+   pick the parent folder with **Browse…**, keep *Start with the blink example*
+   checked and click **Create Project**. It appears under **Current Project**.
+   Already have a project? Click **Open Folder…** instead.
+4. **Edit the code (optional).** Click **Open in VSCode**, change `src\main.c`,
+   save the file.
+5. **Build and flash.** Click **Compile & Flash** and wait for the green status row
+   `Flash OK — 3212 bytes written and verified`. The board is now running your
+   firmware. **Compile** builds without flashing, **Flash Only** reflashes the last
+   build, **Clean** deletes the build output.
+6. **Read the console.** It follows the newest output while you are at the bottom.
+   Scroll up to read older lines — it stays there, even while a build is still
+   running. Scroll back to the bottom and it follows new output again. **Clear**
+   empties the console.
+
 ## Run the app
 
 ```
@@ -31,7 +72,7 @@ toolchain and tinyocd by itself — see [Setup tools button](#setup-tools-button
 | Flash Only | Flashes the existing `firmware.bin` with tinyocd, without rebuilding. |
 | Clean | `pio run -t clean` — removes `.pio\build\py32f002b`. |
 | Status row | One-line result of the last action (green = ok, red = error, blue = working). |
-| Console | Full live output of PlatformIO / tinyocd, auto-scrolled, with `Clear`. |
+| Console | Full live output of PlatformIO / tinyocd. Follows new output while you are at the bottom; scroll up to read older lines (it stops following, even during a build), scroll back to the bottom to follow again. `Clear` empties it. |
 
 The last used project and destination folder are remembered in
 `%LOCALAPPDATA%\Py32Studio\settings.json`.
@@ -181,9 +222,11 @@ go build -ldflags "-H=windowsgui" -o py32studio.exe .
 ```
 project/
   main.go                          app entry: MyGo window
-  app.go                           state, actions (create/compile/flash/clean), ST-Link + target polling
+  app.go                           state, actions (create/compile/flash/clean/setup), ST-Link + target polling
   view.go                          native UI tree (header, device strip, project card, buttons, console)
+  console.go                       console follow-end scrolling (stops when scrolled up, resumes at the bottom)
   settings.go                      %LOCALAPPDATA%\Py32Studio\settings.json
+  docs/                            README screenshots
   cmd/py32gen/main.go              CLI generator
   internal/project/generator.go    Generate(), templates for platformio.ini, main.c, flash.cmd, README
   internal/project/assets/project/ embedded copy of the Puya SDK subset (HAL, CMSIS, startup, ld)
